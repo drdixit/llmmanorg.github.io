@@ -46,6 +46,21 @@ use_brew() {
 	[ ! -e "$HOME/.local/bin/llmman" ]
 }
 
+# Homebrew is missing, or it is installed but its shellenv line was never run.
+die_no_brew() {
+	for BREW in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+		[ ! -x "$BREW" ] || die \
+			"llmman is installed with Homebrew, which is at $BREW but not on your PATH." \
+			"Add it, then install llmman:" \
+			"  eval \"\$($BREW shellenv)\"" \
+			"  brew install llmmanorg/tap/llmman"
+	done
+	die \
+		"llmman is installed with Homebrew, which was not found." \
+		"Install it from https://brew.sh, open a new terminal, then run:" \
+		"  brew install llmmanorg/tap/llmman"
+}
+
 check_path() {
 	case ":$1:" in
 	(*":$HOME/.local/bin:"*) return 0 ;;
@@ -104,6 +119,7 @@ main() {
 	[ "$HOME" ] || die "No HOME, please check your OS"
 
 	if use_brew; then
+		check_bin brew || die_no_brew
 		brew install llmmanorg/tap/llmman || die "brew install failed"
 		printf "To keep the llmman daemon running across logins: brew services start llmman\n"
 		printf "Installation completed successfully\n\n"
